@@ -4,6 +4,10 @@ on:
   push:
   workflow_dispatch:
 
+concurrency:
+  group: lint-and-test-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -21,8 +25,6 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # The release signing key lives outside the repo, so a release build here would silently
-      # fall back to the debug key. Debug variants are what CI should be checking anyway.
       - name: Run test suite
         run: ./gradlew :app:testDebugUnitTest
 
@@ -32,8 +34,6 @@ jobs:
       - name: Build
         run: ./gradlew :app:assembleDebug
 
-  # Kept separate from the fast checks: this one boots an emulator, so it takes minutes
-  # rather than seconds and should not hold up lint feedback.
   instrumented:
     name: Instrumented tests
     runs-on: ubuntu-latest
@@ -51,7 +51,6 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # The emulator needs hardware acceleration to be anything other than unusably slow.
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
@@ -68,7 +67,6 @@ jobs:
           disable-animations: true
           script: ./gradlew :app:connectedDebugAndroidTest
 
-      # Only worth keeping when something broke; a pass on every push just fills artifact storage.
       - name: Upload results
         if: failure()
         uses: actions/upload-artifact@v7
