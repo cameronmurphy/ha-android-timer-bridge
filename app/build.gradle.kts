@@ -27,7 +27,7 @@ val signingProperties = Properties().apply {
 android {
     namespace = "com.camurphy.ha_android_timer_bridge"
     compileSdk {
-        version = release(37) { minorApiLevel = 1 }
+        version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
