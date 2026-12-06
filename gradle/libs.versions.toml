@@ -2,9 +2,9 @@
 agp = "9.5.3"
 # Must track the Kotlin that AGP bundles — 9.3.2 ships 2.4.10. Bumping one without the
 # other fails the build with a Compose compiler version mismatch.
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 activityCompose = "1.13.0"
-composeBom = "2026.11.01"
+composeBom = "2026.12.00"
 coreKtx = "1.19.1"
 coroutines = "1.11.0"
 datastore = "1.3.0"
